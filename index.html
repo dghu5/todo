@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1412" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="やりたいこと">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<title>やりたいこと</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1412);--ink:light-dark(#2b120a,#fff1e8);--now:light-dark(#ff8a61,#7d2f16);--month:light-dark(#ffd766,#5e480d);--some:light-dark(#bfe2f0,#1c4a5b);--line:light-dark(#2b120a2e,#fff1e82e);--fill:light-dark(#2b120a,#fff1e8);--on:light-dark(#fff,#1d1412)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Hiragino Maru Gothic ProN",Meiryo,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;min-height:44px;border-radius:10px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.solid{background:var(--fill);color:var(--on);font-weight:700;padding:0 20px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 16px 10px}
+#cfg{flex:none;padding:0 12px;border:2px solid var(--line);font-size:14px;font-weight:700}
+h1{font-size:22px;font-weight:900;line-height:1.2;margin:0 auto 0 0;flex:none;white-space:nowrap}
+#q{flex:1;max-width:260px;height:44px;border:2px solid var(--line);border-radius:22px;background:none;padding:0 16px}
+#note{margin:0;padding:8px 16px;background:var(--fill);color:var(--on);font-size:14px}
+</style>
+<header><h1>やりたいこと</h1><label class="vh" for="q">検索</label><input id="q" type="search" placeholder="検索" autocomplete="off"><button type="button" id="cfg">設定</button></header>
+<p id="note" role="status" hidden></p>
+
+<style>
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#cols{display:grid;grid-template-columns:minmax(0,1fr)}
+#cols section{padding:18px 16px 22px}
+#now{background:var(--now)}#month{background:var(--month)}#some{background:var(--some)}
+h2{margin:0 0 6px;font-size:26px;font-weight:900;line-height:1.1;display:flex;justify-content:space-between;align-items:baseline}
+h2 span{font-size:18px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:flex-start;gap:4px;border-top:1.5px solid var(--line);padding:4px 0}
+.ck{flex:none;width:44px;height:44px;display:grid;place-items:center;margin-left:-8px}
+.ck i{width:26px;height:26px;border:2.5px solid var(--ink);border-radius:50%;display:grid;place-items:center}
+.ck svg{width:16px;height:16px;fill:none;stroke:var(--on);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.done .ck i{background:var(--fill)}.done .ck svg{opacity:1}
+.done .t{text-decoration:line-through}
+.open{flex:1;text-align:left;padding:9px 4px;overflow-wrap:anywhere}
+.t{display:block;font-weight:700}
+.m{display:block;font-size:14px;white-space:pre-line}
+.late{font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.st{flex:none;padding:0 6px;font-size:13px}
+.st b{display:block;font-weight:700;border:2px solid var(--line);border-radius:14px;padding:3px 10px}
+.st[aria-pressed=true] b{background:var(--fill);color:var(--on);border-color:var(--fill)}
+.none{margin:0;padding:12px 0 4px;border-top:1.5px solid var(--line);font-size:15px}
+details{padding:8px 16px 20px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+summary::before{content:"›";font-size:24px;margin-right:10px;line-height:1}
+details[open] summary::before{transform:rotate(90deg)}
+@media(min-width:680px){#cols{grid-template-columns:repeat(3,minmax(0,1fr));min-height:calc(100% - 60px)}#cols section{padding:22px 18px}}
+@media(min-width:680px) and (max-width:1000px){.st{padding:0}.st b{padding:3px 7px}}
+</style>
+<main>
+<div id="cols">
+<section id="now"><h2>今すぐ <span></span></h2><ul></ul><p class="none">いま取りかかりたいことを、3つくらいまで。</p></section>
+<section id="month"><h2>今月中 <span></span></h2><ul></ul><p class="none">今月のうちに片付けたいことを。</p></section>
+<section id="some"><h2>いつか <span></span></h2><ul></ul><p class="none">思いついたことは、とりあえずここへ。</p></section>
+</div>
+<details id="fin"><summary>完了したもの</summary><ul></ul></details>
+</main>
+
+<style>
+#add{padding:10px 16px max(10px,env(safe-area-inset-bottom,0px));border-top:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:var(--bg)}
+#txt{resize:none;height:48px;max-height:180px;border:2px solid var(--ink);border-radius:12px;background:none;padding:10px 12px}
+#add .solid{min-height:48px}
+.seg{display:flex;gap:6px;border:0;margin:0;padding:0}
+#add .seg{grid-column:1/-1}
+.seg label{position:relative;flex:1;max-width:150px;text-align:center;min-height:44px;display:grid;place-items:center;border-radius:12px;border:2px solid transparent;font-size:15px;font-weight:700;cursor:pointer;background:var(--c)}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(:checked){border-color:var(--ink)}
+.seg label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.seg label:not(:has(:checked)){opacity:.62}
+</style>
+<form id="add">
+<label class="vh" for="txt">やりたいこと</label>
+<textarea id="txt" rows="1" placeholder="改行でまとめて追加"></textarea>
+<button class="solid" id="go">追加</button>
+<fieldset class="seg"><legend class="vh">いつごろ</legend>
+<label style="--c:var(--now)"><input type="radio" name="w" id="w-now" value="now">今すぐ</label>
+<label style="--c:var(--month)"><input type="radio" name="w" id="w-month" value="month">今月中</label>
+<label style="--c:var(--some)"><input type="radio" name="w" id="w-some" value="some" checked>いつか</label>
+</fieldset>
+</form>
+
+<style>
+dialog{width:min(480px,calc(100% - 24px));max-height:calc(100% - 24px);border:0;border-radius:18px;padding:20px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#1d1412a6}
+dialog form{display:grid;gap:14px}
+.f{display:grid;gap:4px;font-size:14px;font-weight:700}
+.f input,.f textarea{width:100%;border:2px solid var(--line);border-radius:10px;background:none;padding:10px;font-size:16px;font-weight:500;min-height:46px}
+.f span{display:flex;gap:8px}.f span button{flex:none;padding:0 12px;border:2px solid var(--line)}
+.act{display:flex;gap:8px}.act #del{margin-right:auto;text-decoration:underline;padding:0 8px}
+.act #no{padding:0 14px}
+#toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:8px;background:var(--fill);color:var(--on);border-radius:14px;padding:4px 8px 4px 18px}
+#toast button{font-weight:900;text-decoration:underline;padding:0 12px;flex:none}
+</style>
+<dialog id="dlg" aria-label="編集"><form id="ed">
+<label class="f" for="e-t">やりたいこと<input id="e-t" required autocomplete="off"></label>
+<fieldset class="seg"><legend class="vh">いつごろ</legend>
+<label style="--c:var(--now)"><input type="radio" name="ew" id="ew-now" value="now">今すぐ</label>
+<label style="--c:var(--month)"><input type="radio" name="ew" id="ew-month" value="month">今月中</label>
+<label style="--c:var(--some)"><input type="radio" name="ew" id="ew-some" value="some">いつか</label>
+</fieldset>
+<div class="f"><label for="e-d">期日(なくてもOK)</label><span><input id="e-d" type="date"><button type="button" id="e-x">消す</button></span></div>
+<label class="f" for="e-m">メモ<textarea id="e-m" rows="3"></textarea></label>
+<div class="act"><button type="button" id="del">削除</button><button type="button" id="no">やめる</button><button class="solid">保存</button></div>
+</form></dialog>
+<style>
+#set{line-height:1.6}#set h2{font-size:22px;margin:0}#set h3{font-size:16px;margin:0}#set p{margin:0;font-size:14px}
+#set .box{display:grid;gap:10px}#set hr{width:100%;border:0;border-top:2px solid var(--line);margin:4px 0}
+#set .line{display:flex;flex-wrap:wrap;gap:8px}#set .line button:not(.solid){border:2px solid var(--line);padding:0 14px}
+#sm{font-weight:700}
+</style>
+<dialog id="set" aria-labelledby="set-h"><div class="box">
+<h2 id="set-h">設定</h2>
+<h3>スマホとPCの同期</h3>
+<p>設定しなくても、この端末の中だけで使えます。同期するときは、GitHubの非公開リポジトリと、そのリポジトリだけに使えるトークンを入れてください。</p>
+<form id="sy">
+<label class="f" for="s-r">保存先リポジトリ<input id="s-r" placeholder="ユーザー名/todo-data" autocapitalize="none" autocomplete="off" spellcheck="false" required></label>
+<label class="f" for="s-t">トークン<input id="s-t" type="password" placeholder="github_pat_…" autocomplete="off" required></label>
+<p id="sm" role="status"></p>
+<div class="line"><button class="solid" id="s-go">同期を始める</button><button type="button" id="s-off">同期をやめる</button></div>
+</form>
+<p>トークンはこの端末のブラウザにだけ保存され、送信先はGitHubだけです。</p>
+<hr><h3>バックアップ</h3>
+<div class="line"><button type="button" id="b-out">書き出す</button><button type="button" id="b-in">読み込む</button><input id="b-f" type="file" accept=".json,application/json" hidden></div>
+<hr><button type="button" class="solid" id="s-x">閉じる</button>
+</div></dialog>
+<div id="toast" role="status" hidden><span></span><button type="button" id="undo">元に戻す</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i), W=['now','month','some'];
+let all={}, tasks=[], editing=null, undoFn=null, tt=0;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const radio=(n,v)=>{const e=document.querySelector(`input[name=${n}][value=${W.includes(v)?v:'some'}]`);e.checked=true};
+const val=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const note=m=>{$('note').textContent=m;$('note').hidden=!m};
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const due=s=>{const p=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!p)return'';
+  const d=new Date(+p[1],p[2]-1,+p[3]),l=`${+p[1]!==new Date().getFullYear()?p[1]+'/':''}${+p[2]}/${+p[3]}(${'日月火水木金土'[d.getDay()]})`,t=today();
+  return s<t?`<span class="late">${l} 期限切れ</span>`:s===t?`<span class="late">今日まで</span>`:l+' まで'};
+
+/* 保存: 端末内(localStorage)が基本。削除は印だけ残し、他の端末にも伝える */
+const KEY='yaritai.tasks', CFG='yaritai.sync';
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch{note('この端末に保存できませんでした。ブラウザの設定や空き容量を確認してください。');return false}};
+const okId=id=>/^[\w-]{1,64}$/.test(id);
+const merge=(a,b)=>{const o=Object.assign(Object.create(null),a);
+  for(const [id,t] of Object.entries(b||{}))if(okId(id)&&t&&typeof t==='object'&&Number.isFinite(t.u)&&(t.del||typeof t.title==='string')&&(!o[id]||t.u>o[id].u))o[id]=t;
+  return o};
+const canon=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k].u]));
+const show=()=>{tasks=Object.entries(all).filter(([,t])=>!t.del).map(([id,t])=>({...t,id}));draw()};
+const save=()=>{all=merge(all,get(KEY));put(KEY,all);show()};
+const setT=(id,d)=>{const u=Math.max(Date.now(),(all[id]?.u||0)+1);all={...all,[id]:{...d,u}};save();later()};
+const patch=(id,d)=>{const {id:_,...t}=all[id]||{};if(all[id])setT(id,{...t,...d})};
+const newId=()=>Date.now().toString(36)+'-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(16).padStart(2,'0')).join('');
+
+/* 同期: 自分の非公開リポジトリの todo.json を読み、項目ごとに新しい方を残して書き戻す */
+const b64=t=>{let x='';for(const b of new TextEncoder().encode(t))x+=String.fromCharCode(b);return btoa(x)};
+const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const api=(c,path,o={})=>fetch('https://api.github.com/repos/'+c.repo+path,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token}});
+let cfg=get(CFG), busy=false, again=false, st=0;
+const later=()=>{if(cfg){clearTimeout(st);st=setTimeout(sync,1200)}};
+const said=(m,bad)=>{$('sm').textContent=m;if(bad)note(m);else note('')};
+const sync=async()=>{
+  if(!cfg)return;if(busy){again=true;return}
+  busy=true;const c=cfg;
+  try{
+    for(let n=0;;n++){
+      const g=await api(c,'/contents/todo.json');
+      let sha,remote={};
+      if(g.ok){const j=await g.json();sha=j.sha;
+        try{remote=JSON.parse(unb64(j.content)).tasks;if(!remote||typeof remote!=='object')throw 0}catch{throw {m:'保存先の todo.json を読み取れません。上書きを防ぐため同期を止めています。'}}}
+      else if(g.status!==404)throw {s:g.status};
+      if(cfg!==c)return;
+      all=merge(all,remote);save();
+      if(canon(all)===canon(merge({},remote)))break;
+      const p=await api(c,'/contents/todo.json',{method:'PUT',body:JSON.stringify({message:'update',content:b64(JSON.stringify({v:1,tasks:all},null,1)),...(sha&&{sha})})});
+      if(p.ok)break;
+      if((p.status!==409&&p.status!==422)||n>=3)throw {s:p.status};
+    }
+    if(cfg===c)said('同期済み '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}));
+  }catch(e){
+    if(cfg===c){
+      if(e?.m)said(e.m,true);
+      else if(e?.s===401)said('トークンが無効か期限切れです。設定から入れ直してください。',true);
+      else if(e?.s===403||e?.s===404)said('GitHubに書き込めません。トークンの権限か、利用回数の制限を確認してください。',true);
+      else said('今は同期できません。変更はこの端末に保存済みで、つながり次第同期します。',navigator.onLine);
+    }
+  }finally{busy=false;if(again){again=false;later()}}
+};
+$('cfg').addEventListener('click',()=>{$('s-r').value=cfg?.repo||'';$('s-t').value=cfg?.token||'';$('s-off').hidden=!cfg;if(!cfg)$('sm').textContent='';$('set').showModal()});
+$('s-x').addEventListener('click',()=>$('set').close());
+$('sy').addEventListener('submit',async e=>{e.preventDefault();
+  const c={repo:$('s-r').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/*$/,''),token:$('s-t').value.trim()};
+  if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo)){$('sm').textContent='「ユーザー名/リポジトリ名」の形で入れてください。';return}
+  $('s-go').disabled=true;$('sm').textContent='確認しています…';
+  try{const x=await api(c,'');
+    if(x.status===401)$('sm').textContent='トークンが正しくないか、期限切れです。';
+    else if(!x.ok)$('sm').textContent='リポジトリが見つかりません。名前と、トークンの対象リポジトリを確認してください。';
+    else if((await x.json()).private!==true)$('sm').textContent='このリポジトリは公開されています。リストが誰でも見られてしまうので、非公開(Private)のものを使ってください。';
+    else if(put(CFG,c)){cfg=c;$('s-off').hidden=false;await sync()}
+  }catch{$('sm').textContent='GitHubにつながりませんでした。通信状況を確認してください。'}
+  $('s-go').disabled=false});
+$('s-off').addEventListener('click',()=>{cfg=null;put(CFG,null);clearTimeout(st);$('s-t').value='';$('s-off').hidden=true;said('同期をやめました。リストはこの端末に残っています。')});
+$('b-out').addEventListener('click',()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({v:1,tasks:all},null,1)],{type:'application/json'}));a.href=u;a.download='yaritai-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),9000)});
+$('b-in').addEventListener('click',()=>$('b-f').click());
+$('b-f').addEventListener('change',async()=>{const f=$('b-f').files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j.tasks||typeof j.tasks!=='object')throw 0;all=merge(all,j.tasks);save();later();$('sm').textContent='読み込みました。'}catch{$('sm').textContent='このファイルは読み込めませんでした。'}
+  $('b-f').value=''});
+
+const toast=(m,f)=>{undoFn=f;$('undo').hidden=!f;$('toast').firstChild.textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)};
+
+const row=t=>{const d=t.status==='done',g=t.status==='doing',id=esc(t.id),m=[due(d?'':t.due),esc(t.memo)].filter(Boolean).join('\n');
+  return `<li class="${d?'done':''}"><button class="ck" id="c-${id}" data-a="ck" data-id="${id}" aria-pressed="${d}" aria-label="${esc(t.title)}を${d?'未完了に戻す':'完了にする'}"><i><svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></svg></i></button>
+<button class="open" id="o-${id}" data-a="open" data-id="${id}"><span class="t">${esc(t.title)}</span>${m?`<span class="m">${m}</span>`:''}</button>
+${d?'':`<button class="st" id="s-${id}" data-a="st" data-id="${id}" aria-pressed="${g}"><b>${g?'進行中':'未着手'}</b></button>`}</li>`};
+const draw=()=>{
+  const f=document.activeElement?.id, q=$('q').value.trim().toLowerCase();
+  const L=tasks.filter(t=>!q||(t.title+' '+(t.memo||'')).toLowerCase().includes(q));
+  for(const w of W){
+    const s=$(w), a=L.filter(t=>t.status!=='done'&&(W.includes(t.when)?t.when:'some')===w)
+      .sort((x,y)=>(x.due||'9999').localeCompare(y.due||'9999')||x.at-y.at);
+    s.querySelector('ul').innerHTML=a.map(row).join('');
+    s.querySelector('h2 span').textContent=a.length;
+    s.querySelector('.none').hidden=a.length>0||!!q;
+  }
+  const n=L.filter(t=>t.status==='done').sort((x,y)=>(y.doneAt||0)-(x.doneAt||0));
+  $('fin').hidden=!n.length;
+  $('fin').querySelector('summary').textContent=`完了したもの ${n.length}件`;
+  $('fin').querySelector('ul').innerHTML=n.map(row).join('');
+  if(f&&/^[cos]-/.test(f))$(f)?.focus({preventScroll:true});
+};
+
+document.querySelector('main').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const t=tasks.find(x=>x.id===b.dataset.id);if(!t)return;
+  if(b.dataset.a==='open')openEd(t);
+  else if(b.dataset.a==='st')patch(t.id,{status:t.status==='doing'?'todo':'doing'});
+  else if(t.status==='done')patch(t.id,{status:'todo',doneAt:0});
+  else{const was=t.status;patch(t.id,{status:'done',doneAt:Date.now()});toast('完了にしました',()=>patch(t.id,{status:was,doneAt:0}))}
+});
+$('undo').addEventListener('click',()=>{$('toast').hidden=true;undoFn?.()});
+$('q').addEventListener('input',draw);
+
+const grow=()=>{const x=$('txt');x.style.height='48px';x.style.height=Math.min(180,Math.max(48,x.scrollHeight+4))+'px'};
+$('txt').addEventListener('input',grow);
+$('txt').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('add').requestSubmit()}});
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();
+  const L=$('txt').value.split('\n').map(s=>s.replace(/^\s*(?:[-*•・●○□☐]\s*|\d+[.)．、]\s*)/,'').trim()).filter(Boolean);if(!L.length)return;
+  const w=val('w'),at=Date.now();$('txt').value='';grow();
+  L.forEach((title,i)=>{all={...all,[newId()]:{title,when:w,status:'todo',due:'',memo:'',at:at+i,doneAt:0,u:at}}});save();later();
+  if(L.length>1)toast(`${L.length}件を追加しました`,null);
+});
+
+const openEd=t=>{editing=t.id;$('e-t').value=t.title;$('e-d').value=t.due||'';$('e-m').value=t.memo||'';radio('ew',t.when);if(!$('dlg').open)$('dlg').showModal()};
+$('dlg').addEventListener('close',()=>editing=null);
+$('no').addEventListener('click',()=>$('dlg').close());
+$('e-x').addEventListener('click',()=>$('e-d').value='');
+$('ed').addEventListener('submit',e=>{e.preventDefault();const title=$('e-t').value.trim();if(!title)return;
+  patch(editing,{title,when:val('ew'),due:$('e-d').value,memo:$('e-m').value.trim()});$('dlg').close()});
+$('del').addEventListener('click',()=>{const t=tasks.find(x=>x.id===editing);if(!t)return;
+  const {id,...d}=t;setT(id,{del:true});$('dlg').close();toast('削除しました',()=>setT(id,d))});
+
+all=merge({},get(KEY));show();sync();
+addEventListener('storage',e=>{if(e.key===KEY){all=merge(all,get(KEY));show()}if(e.key===CFG)cfg=get(CFG)});
+addEventListener('online',sync);
+document.addEventListener('visibilitychange',()=>{draw();sync()});
+setInterval(()=>{if(!document.hidden)sync()},60000);
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

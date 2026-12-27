@@ -63,14 +63,21 @@ details{padding:8px 16px 20px}
 summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 summary::before{content:"›";font-size:24px;margin-right:10px;line-height:1}
 details[open] summary::before{transform:rotate(90deg)}
-@media(min-width:680px){#cols{grid-template-columns:repeat(3,minmax(0,1fr));min-height:calc(100% - 60px)}#cols section{padding:22px 18px}}
-@media(min-width:680px) and (max-width:1000px){.st{padding:0}.st b{padding:3px 7px}}
+.gr{flex:none;width:36px;height:44px;margin-right:-8px;display:grid;place-items:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.gr svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;pointer-events:none;opacity:.7}
+.lift{opacity:.3}
+.dragging,.dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+#ghost{position:fixed;z-index:5;pointer-events:none;list-style:none;border:0;border-radius:12px;padding:4px 8px;background:var(--bg);box-shadow:0 8px 24px #1d141266}
+#mark{position:fixed;z-index:4;pointer-events:none;height:5px;border-radius:3px;background:var(--ink)}
+.by{min-height:36px;padding:0 10px;margin-left:auto;margin-right:12px;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:860px){#cols{grid-template-columns:repeat(3,minmax(0,1fr));min-height:calc(100% - 60px)}#cols section{padding:22px 18px}}
+@media(min-width:860px) and (max-width:1000px){.st{padding:0}.st b{padding:3px 7px}}
 </style>
 <main>
 <div id="cols">
-<section id="now"><h2>今すぐ <span></span></h2><ul></ul><p class="none">いま取りかかりたいことを、3つくらいまで。</p></section>
-<section id="month"><h2>今月中 <span></span></h2><ul></ul><p class="none">今月のうちに片付けたいことを。</p></section>
-<section id="some"><h2>いつか <span></span></h2><ul></ul><p class="none">思いついたことは、とりあえずここへ。</p></section>
+<section id="now"><h2>今すぐ <button type="button" class="by" id="by-now" data-by="now" aria-label="今すぐを期日順に並べる" hidden>期日順にする</button><span></span></h2><ul></ul><p class="none">いま取りかかりたいことを、3つくらいまで。</p></section>
+<section id="month"><h2>今月中 <button type="button" class="by" id="by-month" data-by="month" aria-label="今月中を期日順に並べる" hidden>期日順にする</button><span></span></h2><ul></ul><p class="none">今月のうちに片付けたいことを。</p></section>
+<section id="some"><h2>いつか <button type="button" class="by" id="by-some" data-by="some" aria-label="いつかを期日順に並べる" hidden>期日順にする</button><span></span></h2><ul></ul><p class="none">思いついたことは、とりあえずここへ。</p></section>
 </div>
 <details id="fin"><summary>完了したもの</summary><ul></ul></details>
 </main>
@@ -229,15 +236,32 @@ $('b-f').addEventListener('change',async()=>{const f=$('b-f').files[0];if(!f)ret
 const toast=(m,f)=>{undoFn=f;$('undo').hidden=!f;$('toast').firstChild.textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)};
 
 const row=t=>{const d=t.status==='done',g=t.status==='doing',id=esc(t.id),m=[due(d?'':t.due),esc(t.memo)].filter(Boolean).join('\n');
-  return `<li class="${d?'done':''}"><button class="ck" id="c-${id}" data-a="ck" data-id="${id}" aria-pressed="${d}" aria-label="${esc(t.title)}を${d?'未完了に戻す':'完了にする'}"><i><svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></svg></i></button>
+  return `<li class="${d?'done':''}" data-id="${id}"><button class="ck" id="c-${id}" data-a="ck" data-id="${id}" aria-pressed="${d}" aria-label="${esc(t.title)}を${d?'未完了に戻す':'完了にする'}"><i><svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></svg></i></button>
 <button class="open" id="o-${id}" data-a="open" data-id="${id}"><span class="t">${esc(t.title)}</span>${m?`<span class="m">${m}</span>`:''}</button>
-${d?'':`<button class="st" id="s-${id}" data-a="st" data-id="${id}" aria-pressed="${g}"><b>${g?'進行中':'未着手'}</b></button>`}</li>`};
+${d?'':`<button class="st" id="s-${id}" data-a="st" data-id="${id}" aria-pressed="${g}"><b>${g?'進行中':'未着手'}</b></button><button class="gr" id="g-${id}" data-id="${id}" aria-label="${esc(t.title)}を並び替え。上下の矢印キーでも動かせます"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`}</li>`};
+/* 並び順: ord が小さいほど上。未設定なら追加した時刻を使う */
+const ordOf=t=>Number.isFinite(t.ord)?t.ord:t.at||0;
+const inW=w=>tasks.filter(t=>t.status!=='done'&&(W.includes(t.when)?t.when:'some')===w).sort((x,y)=>ordOf(x)-ordOf(y)||(x.id<y.id?-1:1));
+const setMany=ch=>{const o={...all};for(const [id,d] of ch)if(o[id]&&!o[id].del)o[id]={...o[id],...d,u:Math.max(Date.now(),o[id].u+1)};all=o;save();later()};
+const renum=(ids,w)=>{const n=Date.now();setMany(ids.map((id,i)=>[id,{when:w,ord:n-(ids.length-i)*1000}]))};
+const move=(id,w,before)=>{
+  const now=inW(w),old=now.findIndex(t=>t.id===id),L=now.filter(t=>t.id!==id);
+  let i=before?L.findIndex(t=>t.id===before):L.length;if(i<0)i=L.length;
+  if(old===i)return;
+  const a=L[i-1]&&ordOf(L[i-1]),b=L[i]&&ordOf(L[i]);
+  const o=a===undefined?(b===undefined?Date.now():b-1000):b===undefined?a+1:(a+b)/2;
+  if((a!==undefined&&!(o>a))||(b!==undefined&&!(o<b))){const ids=L.map(t=>t.id);ids.splice(i,0,id);renum(ids,w)}
+  else setMany([[id,{when:w,ord:o}]]);
+};
+let drag=null;
 const draw=()=>{
+  if(drag)return;
   const f=document.activeElement?.id, q=$('q').value.trim().toLowerCase();
   const L=tasks.filter(t=>!q||(t.title+' '+(t.memo||'')).toLowerCase().includes(q));
   for(const w of W){
     const s=$(w), a=L.filter(t=>t.status!=='done'&&(W.includes(t.when)?t.when:'some')===w)
-      .sort((x,y)=>(x.due||'9999').localeCompare(y.due||'9999')||x.at-y.at);
+      .sort((x,y)=>ordOf(x)-ordOf(y)||(x.id<y.id?-1:1));
+    const all3=inW(w);$('by-'+w).hidden=all3.length<2||all3.every((t,i)=>!i||(all3[i-1].due||'9999')<=(t.due||'9999'));
     s.querySelector('ul').innerHTML=a.map(row).join('');
     s.querySelector('h2 span').textContent=a.length;
     s.querySelector('.none').hidden=a.length>0||!!q;
@@ -246,7 +270,7 @@ const draw=()=>{
   $('fin').hidden=!n.length;
   $('fin').querySelector('summary').textContent=`完了したもの ${n.length}件`;
   $('fin').querySelector('ul').innerHTML=n.map(row).join('');
-  if(f&&/^[cos]-/.test(f))$(f)?.focus({preventScroll:true});
+  if(f&&/^[cosg]-/.test(f))$(f)?.focus({preventScroll:true});
 };
 
 document.querySelector('main').addEventListener('click',e=>{
@@ -256,6 +280,49 @@ document.querySelector('main').addEventListener('click',e=>{
   else if(b.dataset.a==='st')patch(t.id,{status:t.status==='doing'?'todo':'doing'});
   else if(t.status==='done')patch(t.id,{status:'todo',doneAt:0});
   else{const was=t.status;patch(t.id,{status:'done',doneAt:Date.now()});toast('完了にしました',()=>patch(t.id,{status:was,doneAt:0}))}
+});
+$('cols').addEventListener('click',e=>{const w=e.target.closest('[data-by]')?.dataset.by;if(!w)return;
+  const L=inW(w),was=L.map(t=>[t.id,{ord:ordOf(t)}]);
+  renum(L.map((t,i)=>[t,i]).sort(([x,i],[y,j])=>(x.due||'9999').localeCompare(y.due||'9999')||i-j).map(([t])=>t.id),w);
+  toast('期日順に並べました',()=>setMany(was))});
+
+/* ドラッグで並び替え。元の行は動かさず、写しと挿入位置の線を見せる */
+const M=document.querySelector('main');
+const place=()=>{
+  const {x,y,id,ghost,mark}=drag;ghost.style.top=y-drag.dy+'px';ghost.style.left=x-drag.dx+'px';
+  const far=q=>{const b=q.getBoundingClientRect();return Math.hypot(Math.max(b.left-x,0,x-b.right),Math.max(b.top-y,0,y-b.bottom))};
+  const sec=W.map($).reduce((a,b)=>far(b)<far(a)?b:a);
+  const L=[...sec.querySelectorAll('li')].filter(l=>l.dataset.id!==id),n=L.find(l=>{const b=l.getBoundingClientRect();return y<b.top+b.height/2});
+  drag.w=sec.id;drag.before=n?.dataset.id||null;
+  const h=sec.querySelector('h2').getBoundingClientRect(),last=L[L.length-1];
+  mark.style.left=h.left+'px';mark.style.width=h.width+'px';
+  mark.style.top=(n?n.getBoundingClientRect().top:last?last.getBoundingClientRect().bottom:h.bottom+6)-2+'px';
+  const v=M.getBoundingClientRect(),my=parseFloat(mark.style.top);mark.hidden=my<v.top-3||my>v.bottom;
+};
+const tick=()=>{if(!drag)return;const b=M.getBoundingClientRect(),e=56,d=drag.y<b.top+e?drag.y-b.top-e:drag.y>b.bottom-e?drag.y-b.bottom+e:0;
+  if(d){M.scrollTop+=Math.max(-14,Math.min(14,d/4));place()}requestAnimationFrame(tick)};
+const drop=ok=>{if(!drag)return;const d=drag;drag=null;d.ghost.remove();d.mark.remove();d.li.classList.remove('lift');document.body.classList.remove('dragging');
+  if(ok&&d.moved)move(d.id,d.w,d.before);draw()};
+M.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.gr');if(!g||drag||e.button)return;e.preventDefault();
+  const li=g.closest('li'),b=li.getBoundingClientRect(),ghost=li.cloneNode(true),mark=document.createElement('div');
+  ghost.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));ghost.id='ghost';ghost.style.width=b.width+'px';mark.id='mark';
+  try{g.setPointerCapture(e.pointerId)}catch{}
+  drag={id:g.dataset.id,p:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,dx:e.clientX-b.left,dy:e.clientY-b.top,li,ghost,mark,moved:false};
+  li.classList.add('lift');document.body.append(ghost,mark);document.body.classList.add('dragging');place();tick();
+});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.p)return;drag.x=e.clientX;drag.y=e.clientY;
+  if(Math.hypot(drag.x-drag.x0,drag.y-drag.y0)>5)drag.moved=true;place()});
+addEventListener('pointerup',e=>{if(e.pointerId===drag?.p)drop(true)});
+addEventListener('pointercancel',e=>{if(e.pointerId===drag?.p)drop(false)});
+addEventListener('blur',()=>drop(false));
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&drag)return drop(false);
+  const g=e.target.closest?.('.gr');if(!g||drag||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();
+  const w=g.closest('section').id,k=W.indexOf(w),L=inW(w),i=L.findIndex(t=>t.id===g.dataset.id);
+  if(e.key==='ArrowUp'){if(i>0)move(g.dataset.id,w,L[i-1].id);else if(k>0)move(g.dataset.id,W[k-1],null)}
+  else if(i<L.length-1)move(g.dataset.id,w,L[i+2]?.id||null);else if(k<2)move(g.dataset.id,W[k+1],inW(W[k+1])[0]?.id||null);
+  $('g-'+g.dataset.id)?.scrollIntoView({block:'nearest'});
 });
 $('undo').addEventListener('click',()=>{$('toast').hidden=true;undoFn?.()});
 $('q').addEventListener('input',draw);
